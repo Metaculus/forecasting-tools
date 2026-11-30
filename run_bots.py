@@ -80,6 +80,8 @@ POST_IDS_TO_NOT_RAISE_ERRORS_FOR = [
     45729,  # https://www.metaculus.com/questions/45729/ gets option probabilities summing to ~1.18 from GPT-5.4 nano and mini, which fail validation
     8600,  # https://www.metaculus.com/questions/8600/ is treated as already resolved by Claude Fable 5.2, so the parser refuses its forecasts
     46108,  # https://www.metaculus.com/questions/46108/ gets no parsable forecast from GLM 5.3 Flash
+    44236,  # https://www.metaculus.com/questions/44236/ is treated as already resolved (a 30-day refinery shutdown already happened) by Claude Sonnet 5, Gemini 3.1 Pro, Gemini 3.1 Flash Lite, Gemma 4, gpt-oss-120b, Nemotron 3 Ultra and Qwen 3.7 Plus, so the parser refuses their forecasts
+    45340,  # https://www.metaculus.com/questions/45340/ gets forecasts far past its upper bound from Claude Sonnet 5, GPT-6 Sol, GPT-6 Luna, GPT-6.1 Sol, Grok 4.7 and MiniMax M3, which fail the out-of-range check
     # US-China and Russia questions that get content filter 400s from Moonshot Kimi models (Nov 4th 2026)
     43119,  # https://www.metaculus.com/questions/43119/
     44880,  # https://www.metaculus.com/questions/44880/
