@@ -698,6 +698,105 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             ),
             "tournaments": TournConfig.aib_and_site,
         },
+        "METAC_GPT_6_2_ASTRA_HIGH": {
+            "estimated_cost_per_question": roughly_gpt_5_high_cost * 4,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="openai/gpt-6.2-astra",
+                    reasoning_effort="high",
+                    temperature=None,
+                    timeout=gpt_5_timeout,
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
+        "METAC_GPT_6_2_SOL_HIGH": {
+            "estimated_cost_per_question": roughly_gpt_5_high_cost * 3,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="openai/gpt-6.2-sol",
+                    reasoning_effort="high",
+                    temperature=None,
+                    timeout=gpt_5_timeout,
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
+        "METAC_GEMINI_4_NEON_HIGH": {
+            "estimated_cost_per_question": roughly_gpt_5_high_cost * 1.5,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="openrouter/google/gemini-4-neon",
+                    reasoning_effort="high",
+                    temperature=None,
+                    timeout=gemini_default_timeout,
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
+        "METAC_GEMINI_4_HYDROGEN_HIGH": {
+            "estimated_cost_per_question": roughly_gpt_5_high_cost * 0.75,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="openrouter/google/gemini-4-hydrogen",
+                    reasoning_effort="high",
+                    temperature=None,
+                    timeout=gemini_default_timeout,
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
+        "METAC_GEMINI_4_CARBON_HIGH": {
+            "estimated_cost_per_question": roughly_gpt_5_high_cost,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="openrouter/google/gemini-4-carbon",
+                    reasoning_effort="high",
+                    temperature=None,
+                    timeout=gemini_default_timeout,
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
+        "METAC_QWEN_4_MAX_HIGH": {
+            "estimated_cost_per_question": roughly_gpt_5_high_cost * 0.45,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="openrouter/qwen/qwen4-max",
+                    reasoning_effort="high",
+                    temperature=default_temperature,
+                    # pinned to provider Nov 29th 2026 (lab's own endpoint, the only host)
+                    **make_openrouter_provider_pin("alibaba"),
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
+        "METAC_INKLING_2_SMALL_HIGH": {
+            "estimated_cost_per_question": roughly_gpt_5_high_cost * 0.06,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="openrouter/thinkingmachines/inkling-2-small",
+                    reasoning_effort="high",
+                    temperature=default_temperature,
+                    # pinned to provider Nov 29th 2026 (no lab endpoint and every host is fp4; same host as Inkling Small)
+                    **make_openrouter_provider_pin("deepinfra/fp4"),
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
+        "METAC_INKLING_2_MINI_HIGH": {
+            "estimated_cost_per_question": roughly_gpt_5_high_cost * 0.03,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="openrouter/thinkingmachines/inkling-2-mini",
+                    reasoning_effort="high",
+                    temperature=default_temperature,
+                    # pinned to provider Nov 29th 2026 (no lab endpoint and every host is fp4; same host as Inkling Small)
+                    **make_openrouter_provider_pin("deepinfra/fp4"),
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
         ############################ Bots started in October 2026 ############################
         "METAC_NEMOTRON_3_5_SUPER_VL_HIGH": {
             "estimated_cost_per_question": roughly_deepseek_r1_cost * 0.3,
