@@ -8,6 +8,8 @@ from typing import Sequence
 import numpy as np
 import pandas as pd
 
+from forecasting_tools.calibration_adjustment._training_data import _is_missing_scalar
+
 logger = logging.getLogger(__name__)
 
 _VALID_BINARY_RESOLUTIONS = {"yes", "no"}
@@ -127,7 +129,7 @@ class CalibrationAdjuster(ABC):
             q_type = row.get("type")
             resolution = row.get("resolution")
 
-            if pd.isna(resolution) or resolution is None:
+            if _is_missing_scalar(resolution):
                 continue
 
             if q_type == "binary":
@@ -171,7 +173,7 @@ class CalibrationAdjuster(ABC):
         raw_probs = row.get("probability_yes_per_category")
         raw_options = row.get("options")
 
-        if pd.isna(raw_probs) or pd.isna(raw_options):
+        if _is_missing_scalar(raw_probs) or _is_missing_scalar(raw_options):
             return None
 
         try:

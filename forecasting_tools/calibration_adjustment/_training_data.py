@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -9,6 +10,14 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 
 _VALID_BINARY_RESOLUTIONS = {"yes", "no"}
+
+
+def _is_missing_scalar(value: Any) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, (list, tuple, dict, set, np.ndarray)):
+        return False
+    return bool(pd.isna(value))
 
 
 def extract_bernoulli_observations(
@@ -40,7 +49,7 @@ def extract_bernoulli_observations(
         q_type = row.get("type")
         resolution = row.get("resolution")
 
-        if pd.isna(resolution) or resolution is None:
+        if _is_missing_scalar(resolution):
             continue
 
         if q_type == "binary":
@@ -90,7 +99,7 @@ def _process_mc_row(
     raw_probs = row.get("probability_yes_per_category")
     raw_options = row.get("options")
 
-    if pd.isna(raw_probs) or pd.isna(raw_options):
+    if _is_missing_scalar(raw_probs) or _is_missing_scalar(raw_options):
         return
 
     try:
@@ -110,14 +119,16 @@ def _process_mc_row(
             len(probs),
         )
         return
+    if not options or resolution not in options:
+        return
 
-    for option, prob in zip(options, probs):
-        try:
-            prob = float(prob)
-        except (ValueError, TypeError):
-            continue
-        if not 0.0 <= prob <= 1.0:
-            continue
+    try:
+        parsed_probs = [float(prob) for prob in probs]
+    except (ValueError, TypeError):
+        return
+    if any(not 0.0 <= prob <= 1.0 for prob in parsed_probs):
+        return
 
+    for option, prob in zip(options, parsed_probs):
         predictions.append(prob)
         outcomes.append(1.0 if resolution == option else 0.0)
