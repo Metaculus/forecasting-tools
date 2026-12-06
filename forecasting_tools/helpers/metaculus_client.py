@@ -62,6 +62,17 @@ QuestionStateAsString = Literal[
 
 class ApiFilter(BaseModel):
     num_forecasters_gte: int | None = None
+    num_active_forecasters_gte: int | None = Field(
+        default=None,
+        description=(
+            "Keep only questions whose latest recency-weighted aggregate was built "
+            "from at least this many forecasters. Applied locally after each page "
+            "is fetched. Questions without a latest aggregate (e.g. community "
+            "prediction hidden) are excluded, including conditional wrappers, "
+            "whose branches are not checked. Unpacked group subquestions are "
+            "checked individually."
+        ),
+    )
     allowed_types: list[QuestionBasicType] = [
         "binary",
         "numeric",
@@ -1048,6 +1059,11 @@ class MetaculusClient:
                 questions, api_filter.num_forecasters_gte
             )
 
+        if api_filter.num_active_forecasters_gte is not None:
+            questions = self._filter_questions_by_active_forecasters(
+                questions, api_filter.num_active_forecasters_gte
+            )
+
         if api_filter.community_prediction_exists is not None:
             if not any(t in api_filter.allowed_types for t in ["binary"]):
                 raise ValueError(
@@ -1198,6 +1214,17 @@ class MetaculusClient:
             if question.num_forecasters >= min_forecasters:
                 questions_with_enough_forecasters.append(question)
         return questions_with_enough_forecasters
+
+    @staticmethod
+    def _filter_questions_by_active_forecasters(
+        questions: list[Q], min_active_forecasters: int
+    ) -> list[Q]:
+        return [
+            question
+            for question in questions
+            if question.num_active_forecasters is not None
+            and question.num_active_forecasters >= min_active_forecasters
+        ]
 
     @staticmethod
     def _filter_questions_by_includes_bots_in_aggregates(

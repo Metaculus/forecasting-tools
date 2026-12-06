@@ -78,6 +78,7 @@ class MetaculusQuestion(BaseModel, Jsonable):
     id_of_question: int | None = None
     state: QuestionState | None = None
     num_forecasters: int | None = None
+    num_active_forecasters: int | None = None
     num_predictions: int | None = None
     resolution_criteria: str | None = None
     fine_print: str | None = None
@@ -163,6 +164,7 @@ class MetaculusQuestion(BaseModel, Jsonable):
         ]
 
         published_time = cls._parse_api_date(post_api_json.get("published_at"))
+        num_active_forecasters = cls._parse_num_active_forecasters(question_json)
 
         question = MetaculusQuestion(
             # NOTE: Reminder - When adding new fields, consider if group questions
@@ -178,6 +180,7 @@ class MetaculusQuestion(BaseModel, Jsonable):
             unit_of_measure=question_json.get("unit", None),
             page_url=f"https://www.metaculus.com/questions/{post_id}",
             num_forecasters=post_api_json.get("nr_forecasters", None),
+            num_active_forecasters=num_active_forecasters,
             num_predictions=post_api_json.get("forecasts_count", None),
             close_time=cls._parse_api_date(question_json.get("scheduled_close_time")),
             actual_resolution_time=cls._parse_api_date(
@@ -207,6 +210,16 @@ class MetaculusQuestion(BaseModel, Jsonable):
             categories=categories,
         )
         return question
+
+    @classmethod
+    def _parse_num_active_forecasters(cls, question_json: dict) -> int | None:
+        try:
+            forecaster_count = question_json["aggregations"]["recency_weighted"][
+                "latest"
+            ]["forecaster_count"]
+        except (KeyError, TypeError):
+            return None
+        return forecaster_count if isinstance(forecaster_count, int) else None
 
     @classmethod
     def _parse_api_date(cls, date_value: str | float | None) -> datetime | None:
