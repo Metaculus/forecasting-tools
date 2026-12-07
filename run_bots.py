@@ -1517,8 +1517,10 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
                         "effort": "high",
                     },
                     timeout=5 * 60,
-                    # pinned to provider Sept 25th 2026
-                    **make_openrouter_provider_pin("novita/fp8"),
+                    # Provider history (unpinned mix of OpenRouter hosts before Sept 25th 2026):
+                    # - Sept 25th 2026: pinned to novita/fp8
+                    # - Dec 7th 2026: re-pinned to siliconflow/fp8 (Novita stopped serving this model on OpenRouter on Dec 2nd, so every call failed with "No endpoints found")
+                    **make_openrouter_provider_pin("siliconflow/fp8"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
