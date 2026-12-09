@@ -123,12 +123,28 @@ def check_all_pins() -> list[PinCheckResult]:
     return [check_pin(pin, endpoints_by_model[pin.model]) for pin in pins]
 
 
+def describe_pin(pin: ProviderPin) -> str:
+    return f"{pin.bot_name} ({pin.llm_purpose}, {pin.model}, pinned to {', '.join(pin.endpoint_slugs)})"
+
+
+def summarize_broken_pins(
+    broken_results: list[PinCheckResult], total_pin_count: int
+) -> str:
+    broken_pin_lines = "\n".join(
+        f"  - {describe_pin(result.pin)}" for result in broken_results
+    )
+    return (
+        f"{len(broken_results)} of {total_pin_count} provider pins point at endpoints OpenRouter no longer lists. "
+        "Re-pin each with make_openrouter_provider_pin in run_bots.py. Bots with broken pins:\n"
+        f"{broken_pin_lines}"
+    )
+
+
 def main() -> int:
     results = check_all_pins()
     broken_results: list[PinCheckResult] = []
     for result in results:
-        pin = result.pin
-        label = f"{pin.bot_name} ({pin.llm_purpose}, {pin.model}, pinned to {', '.join(pin.endpoint_slugs)})"
+        label = describe_pin(result.pin)
         if result.missing_slugs:
             broken_results.append(result)
             logger.error(
@@ -141,10 +157,7 @@ def main() -> int:
             logger.info(f"{label}: OK")
 
     if broken_results:
-        logger.error(
-            f"{len(broken_results)} of {len(results)} provider pins point at endpoints OpenRouter no longer lists. "
-            "Re-pin each with make_openrouter_provider_pin in run_bots.py."
-        )
+        logger.error(summarize_broken_pins(broken_results, len(results)))
         return 1
     logger.info(f"All {len(results)} provider pins are listed on OpenRouter")
     return 0

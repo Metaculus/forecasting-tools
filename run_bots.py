@@ -678,8 +678,10 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             GeneralLlm(
                 model="openrouter/deepseek/deepseek-chat-v3.1",
                 temperature=default_temperature,
-                # pinned to provider Sept 25th 2026
-                **make_openrouter_provider_pin("coreweave/fp8"),
+                # Provider history (unpinned mix of OpenRouter hosts before Sept 25th 2026):
+                # - Sept 25th 2026: pinned to coreweave/fp8
+                # - Dec 9th 2026: re-pinned to siliconflow/fp8 (CoreWeave stopped serving this model on OpenRouter between Dec 7th and 8th)
+                **make_openrouter_provider_pin("siliconflow/fp8"),
             ),
         ),
     }
@@ -2106,8 +2108,10 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
                         "enabled": True,
                     },
                     timeout=6 * 60,
-                    # pinned to provider Sept 25th 2026
-                    **make_openrouter_provider_pin("coreweave/fp8"),
+                    # Provider history (unpinned mix of OpenRouter hosts before Sept 25th 2026):
+                    # - Sept 25th 2026: pinned to coreweave/fp8
+                    # - Dec 9th 2026: re-pinned to siliconflow/fp8 (CoreWeave stopped serving this model on OpenRouter between Dec 7th and 8th)
+                    **make_openrouter_provider_pin("siliconflow/fp8"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,

@@ -4,6 +4,7 @@ from scripts.check_openrouter_provider_pins import (
     check_pin,
     collect_provider_pins,
     endpoints_matching_slug,
+    summarize_broken_pins,
 )
 
 UP = 0
@@ -63,6 +64,29 @@ def test_check_pin_passes_when_every_slug_is_listed_and_up() -> None:
 def test_check_pin_treats_unlisted_model_as_every_slug_missing() -> None:
     result = check_pin(make_pin("deepinfra/fp8", "together"), [])
     assert result.missing_slugs == ["deepinfra/fp8", "together"]
+
+
+def test_broken_pin_summary_ends_with_one_line_per_broken_bot() -> None:
+    broken_results = [
+        check_pin(
+            ProviderPin(
+                bot_name=bot_name,
+                llm_purpose="default",
+                model="lab/model",
+                endpoint_slugs=("coreweave/fp8",),
+            ),
+            [make_endpoint("siliconflow/fp8")],
+        )
+        for bot_name in ["METAC_BOT_A", "METAC_BOT_B"]
+    ]
+
+    summary = summarize_broken_pins(broken_results, total_pin_count=31)
+
+    assert summary.startswith("2 of 31 provider pins")
+    assert summary.splitlines()[-2:] == [
+        "  - METAC_BOT_A (default, lab/model, pinned to coreweave/fp8)",
+        "  - METAC_BOT_B (default, lab/model, pinned to coreweave/fp8)",
+    ]
 
 
 def test_collect_provider_pins_only_includes_active_bots() -> None:
