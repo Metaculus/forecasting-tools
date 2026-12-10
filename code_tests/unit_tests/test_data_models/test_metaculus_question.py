@@ -1,13 +1,19 @@
+import copy
+import json
 import logging
 import os
+
+import pytest
 
 from code_tests.utilities_for_tests.misc_utils import replace_tzinfo_in_string
 from forecasting_tools.data_models.data_organizer import DataOrganizer
 from forecasting_tools.data_models.questions import (
     BinaryQuestion,
+    ConditionalQuestion,
     DateQuestion,
     DiscreteQuestion,
     MetaculusQuestion,
+    MultipleChoiceQuestion,
     NumericQuestion,
 )
 
@@ -107,3 +113,143 @@ def test_binary_previous_forecasts_parsed_when_community_prediction_hidden() -> 
     assert question.previous_forecasts is not None
     assert len(question.previous_forecasts) == 1
     assert question.previous_forecasts[0].prediction_in_decimal == 0.7
+
+
+def _post_json_with_aggregations(aggregations: dict | None) -> dict:
+    question_json: dict = {
+        "id": 2,
+        "title": "Will it happen?",
+        "type": "binary",
+        "status": "open",
+    }
+    if aggregations is not None:
+        question_json["aggregations"] = aggregations
+    return {"id": 1, "question": question_json}
+
+
+def test_num_active_forecasters_parsed_from_recency_weighted_latest() -> None:
+    post_json = _post_json_with_aggregations(
+        {"recency_weighted": {"latest": {"forecaster_count": 5, "centers": [0.4]}}}
+    )
+
+    question = MetaculusQuestion.from_metaculus_api_json(post_json)
+
+    assert question.num_active_forecasters == 5
+
+
+def test_num_active_forecasters_is_none_without_aggregations() -> None:
+    post_json = _post_json_with_aggregations(None)
+
+    question = MetaculusQuestion.from_metaculus_api_json(post_json)
+
+    assert question.num_active_forecasters is None
+
+
+def test_num_active_forecasters_is_none_when_latest_is_null() -> None:
+    post_json = _post_json_with_aggregations(
+        {"recency_weighted": {"latest": None, "history": None}}
+    )
+
+    question = MetaculusQuestion.from_metaculus_api_json(post_json)
+
+    assert question.num_active_forecasters is None
+
+
+def test_num_active_forecasters_is_none_when_forecaster_count_is_null() -> None:
+    post_json = _post_json_with_aggregations(
+        {"recency_weighted": {"latest": {"forecaster_count": None}}}
+    )
+
+    question = MetaculusQuestion.from_metaculus_api_json(post_json)
+
+    assert question.num_active_forecasters is None
+
+
+def test_num_active_forecasters_is_parsed_for_binary_questions() -> None:
+    post_json = _post_json_with_aggregations(
+        {"recency_weighted": {"latest": {"forecaster_count": 7, "centers": [0.4]}}}
+    )
+
+    question = BinaryQuestion.from_metaculus_api_json(post_json)
+
+    assert question.num_active_forecasters == 7
+
+
+QUESTIONS_FIXTURE_PATH = "code_tests/unit_tests/test_data_models/forecasting_test_data/metaculus_questions.json"
+
+
+@pytest.mark.parametrize(
+    "fixture_index, question_class, expected_count",
+    [
+        (7, BinaryQuestion, 25),
+        (31, NumericQuestion, 18),
+        (33, MultipleChoiceQuestion, 18),
+        (37, DateQuestion, 5),
+        (38, DiscreteQuestion, 5),
+    ],
+)
+def test_num_active_forecasters_parsed_from_api_fixtures(
+    fixture_index: int, question_class: type[MetaculusQuestion], expected_count: int
+) -> None:
+    with open(QUESTIONS_FIXTURE_PATH) as fixture_file:
+        fixture_questions: list[dict] = json.load(fixture_file)
+    post_json = copy.deepcopy(fixture_questions[fixture_index]["api_json"])
+
+    question = DataOrganizer.get_question_from_post_json(post_json)
+
+    assert type(question) is question_class
+    assert question.num_active_forecasters == expected_count
+
+
+def test_num_active_forecasters_survives_json_round_trip() -> None:
+    question = BinaryQuestion(question_text="Will it happen?", num_active_forecasters=5)
+
+    reloaded = BinaryQuestion.model_validate_json(question.model_dump_json())
+
+    assert reloaded.num_active_forecasters == 5
+
+
+def test_saved_question_without_num_active_forecasters_loads_as_none() -> None:
+    question = BinaryQuestion(question_text="Will it happen?", num_active_forecasters=5)
+    older_payload = question.model_dump()
+    del older_payload["num_active_forecasters"]
+
+    reloaded = BinaryQuestion.model_validate(older_payload)
+
+    assert reloaded.num_active_forecasters is None
+
+
+def _subquestion_json(question_id: int, forecaster_count: int) -> dict:
+    return {
+        "id": question_id,
+        "title": f"Subquestion {question_id}",
+        "type": "binary",
+        "status": "open",
+        "my_forecasts": {"history": []},
+        "aggregations": {
+            "recency_weighted": {"latest": {"forecaster_count": forecaster_count}}
+        },
+    }
+
+
+def test_conditional_wrapper_has_no_num_active_forecasters() -> None:
+    post_json = {
+        "id": 1,
+        "question": {
+            "id": 10,
+            "title": "Conditional",
+            "status": "open",
+            "type": "conditional",
+            "condition": _subquestion_json(11, 8),
+            "condition_child": _subquestion_json(12, 9),
+            "question_yes": _subquestion_json(13, 6),
+            "question_no": _subquestion_json(14, 4),
+        },
+    }
+
+    question = DataOrganizer.get_question_from_post_json(post_json)
+
+    assert isinstance(question, ConditionalQuestion)
+    assert question.num_active_forecasters is None
+    assert question.question_yes.num_active_forecasters == 6
+    assert question.question_no.num_active_forecasters == 4
