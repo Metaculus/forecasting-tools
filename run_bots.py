@@ -687,6 +687,19 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
     }
 
     mode_base_bot_mapping = {
+        ############################ Bots started in December 2026 ############################
+        "METAC_GPT_6_3_ASTRA_HIGH": {
+            "estimated_cost_per_question": roughly_gpt_5_high_cost * 4,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="openai/gpt-6.3-astra",
+                    reasoning_effort="high",
+                    temperature=None,
+                    timeout=gpt_5_timeout,
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
         ############################ Bots started in November 2026 ############################
         "METAC_CLAUDE_FABLE_5_2_HIGH": {
             "estimated_cost_per_question": roughly_opus_4_5_cost * 1.6,
