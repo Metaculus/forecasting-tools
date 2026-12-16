@@ -41,6 +41,9 @@ from forecasting_tools.forecast_bots.official_bots.template_bot_2026_spring impo
 from forecasting_tools.forecast_bots.official_bots.template_bot_2026_summer import (
     SummerTemplateBot2026,
 )
+from forecasting_tools.forecast_bots.official_bots.template_bot_2027_spring import (
+    SpringTemplateBot2027,
+)
 from forecasting_tools.forecast_bots.official_bots.uniform_probability_bot import (
     UniformProbabilityBot,
 )
@@ -66,6 +69,7 @@ def get_all_important_bot_classes() -> list[type[ForecastBot]]:
         SpringTemplateBot2026,
         SummerTemplateBot2026,
         FallTemplateBot2026,
+        SpringTemplateBot2027,
         GPT41OptimizedBot,
         NoResearchOneShotBot,
     ]
