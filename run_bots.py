@@ -66,6 +66,7 @@ POST_IDS_TO_SKIP = [
     42727,  # https://www.metaculus.com/questions/42727/ is rejected since too many MC options
     44553,  # https://www.metaculus.com/questions/44553/ is rejected since bot research reports a Sept 2026 NBS figure of 14.63%, so bots treat it as resolved and the parser refuses every forecast
     44882,  # https://www.metaculus.com/questions/44882/ is rejected since its Sept 24th 2026 deadline passed while the question stays open, so the parser refuses forecasts from several top bots
+    46453,  # https://www.metaculus.com/questions/46453/ is rejected since bot research reports funding extended to March 2027 (a No under its fine print) while the question stays open, so the parser refuses nearly every bot's forecast
 ]
 POST_IDS_TO_NOT_RAISE_ERRORS_FOR = [
     # 43335,  # https://www.metaculus.com/questions/43335/ is still forecasted but should not fail the workflow if it errors
@@ -1161,7 +1162,8 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
                     # Provider history (unpinned mix of OpenRouter hosts before Sept 25th 2026):
                     # - Sept 25th 2026: pinned to deepinfra/fp8
                     # - Oct 22nd 2026: re-pinned to together (precision not declared on OpenRouter; deepinfra/fp8 stopped serving this model on Oct 22nd, failing every call, and together was the only remaining paid host)
-                    **make_openrouter_provider_pin("together"),
+                    # - Dec 16th 2026: re-pinned to modal/nvfp4 (together returned "Model not found" on every call from Dec 10th and OpenRouter delisted it on Dec 16th; modal/nvfp4 is the only remaining host)
+                    **make_openrouter_provider_pin("modal/nvfp4"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
