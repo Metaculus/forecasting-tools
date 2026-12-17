@@ -15,7 +15,7 @@ permissions:
 jobs:
   check-provider-pins:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -34,5 +34,12 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --no-install-project
 
-      - name: Check every active bot's pinned endpoints are still listed
+      - name: Check every active bot's pinned endpoints are listed and serve a live call
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: uv run --no-sync python -m scripts.check_openrouter_provider_pins --live
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+
+      - name: Check every active bot's pinned endpoints are listed (fork PRs get no secrets, so no live calls)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
         run: uv run --no-sync python -m scripts.check_openrouter_provider_pins
