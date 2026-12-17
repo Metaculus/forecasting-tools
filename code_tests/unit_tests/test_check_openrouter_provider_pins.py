@@ -9,6 +9,7 @@ from forecasting_tools.ai_models.general_llm import GeneralLlm
 from run_bots import get_default_bot_dict, make_openrouter_provider_pin
 from scripts import check_openrouter_provider_pins
 from scripts.check_openrouter_provider_pins import (
+    LIVE_PROBE_ATTEMPTS,
     ProviderPin,
     add_live_call_errors,
     check_pin,
@@ -22,6 +23,13 @@ from scripts.check_openrouter_provider_pins import (
 
 UP = 0
 DOWN = -5
+
+
+@pytest.fixture(autouse=True)
+def no_pause_between_live_probe_attempts(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        check_openrouter_provider_pins, "SECONDS_BETWEEN_LIVE_PROBE_ATTEMPTS", 0
+    )
 
 
 def make_endpoint(tag: str, status: int = UP) -> dict:
@@ -169,7 +177,7 @@ def test_listed_pin_failing_live_call_is_named_in_summary(mocker: Mock) -> None:
     )
 
 
-def test_bots_sharing_an_llm_config_are_called_once_and_all_named(
+def test_bots_sharing_an_llm_config_are_probed_once_and_all_named(
     mocker: Mock,
 ) -> None:
     invoked_models = mock_invoke_failing_for_models(mocker, {"openrouter/lab/model"})
@@ -187,7 +195,7 @@ def test_bots_sharing_an_llm_config_are_called_once_and_all_named(
 
     results = add_live_call_errors(results)
 
-    assert invoked_models == ["openrouter/lab/model"]
+    assert invoked_models == ["openrouter/lab/model"] * LIVE_PROBE_ATTEMPTS
     assert all(result.live_call_error for result in results)
 
 
@@ -214,6 +222,32 @@ async def test_probe_fails_when_response_has_no_serving_provider(
     assert error is not None
     assert "pinned to ['together']" in error
     assert "served by provider 'None'" in error
+
+
+async def test_probe_passes_when_a_retry_is_served_after_a_rate_limit(
+    mocker: Mock,
+) -> None:
+    attempt_count = 0
+
+    async def rate_limited_once_invoke(
+        self: GeneralLlm, prompt: str, system_prompt: str | None = None
+    ) -> str:
+        nonlocal attempt_count
+        attempt_count += 1
+        if attempt_count == 1:
+            raise litellm.RateLimitError(
+                message="temporarily rate-limited upstream",
+                model=self.model,
+                llm_provider="openrouter",
+            )
+        return "OK"
+
+    mocker.patch.object(GeneralLlm, "invoke", new=rate_limited_once_invoke)
+
+    error = await probe_pinned_llm(make_pin("deepinfra/fp4"))
+
+    assert error is None
+    assert attempt_count == 2
 
 
 async def test_probe_reports_a_hung_host_as_a_timeout(

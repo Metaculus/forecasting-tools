@@ -28,6 +28,8 @@ OPENROUTER_MODEL_PREFIX = "openrouter/"
 OPENROUTER_ENDPOINTS_URL = "https://openrouter.ai/api/v1/models/{model}/endpoints"
 LIVE_PROBE_PROMPT = "Reply with only the word 'OK'."
 LIVE_PROBE_TIMEOUT_SECONDS = 600
+LIVE_PROBE_ATTEMPTS = 3
+SECONDS_BETWEEN_LIVE_PROBE_ATTEMPTS = 60
 LIVE_PROBE_COST_LIMIT_USD = 1.0
 MAX_ERROR_DESCRIPTION_LENGTH = 300
 
@@ -155,15 +157,33 @@ def describe_error(error: Exception) -> str:
     return description
 
 
+async def call_until_served(pin: ProviderPin, label: str) -> None:
+    """
+    Hosts briefly rate-limit or error (e.g. upstream 429s), so a pin only counts as broken
+    when every attempt fails. A pinned GeneralLlm raises unless its pinned host served the call.
+    """
+    for attempt in range(1, LIVE_PROBE_ATTEMPTS + 1):
+        try:
+            await pin.llm.invoke(LIVE_PROBE_PROMPT)
+            return
+        except Exception as error:
+            if attempt == LIVE_PROBE_ATTEMPTS:
+                raise
+            logger.warning(
+                f"{label}: attempt {attempt} of {LIVE_PROBE_ATTEMPTS} failed ({describe_error(error)}). "
+                f"Retrying in {SECONDS_BETWEEN_LIVE_PROBE_ATTEMPTS}s"
+            )
+            await asyncio.sleep(SECONDS_BETWEEN_LIVE_PROBE_ATTEMPTS)
+
+
 async def probe_pinned_llm(pin: ProviderPin) -> str | None:
     """
     Returns why the pinned LLM failed to answer a tiny prompt, or None if it answered.
-    A pinned GeneralLlm raises unless its pinned host served the call.
     """
     label = f"{pin.model} via {', '.join(pin.endpoint_slugs)}"
     try:
         await asyncio.wait_for(
-            pin.llm.invoke(LIVE_PROBE_PROMPT), timeout=LIVE_PROBE_TIMEOUT_SECONDS
+            call_until_served(pin, label), timeout=LIVE_PROBE_TIMEOUT_SECONDS
         )
     except asyncio.TimeoutError:
         error_description = f"no answer within {LIVE_PROBE_TIMEOUT_SECONDS}s"
@@ -195,7 +215,7 @@ def add_live_call_errors(results: list[PinCheckResult]) -> list[PinCheckResult]:
     }
     logger.info(
         f"Sending one tiny prompt to each of {len(pins_by_config_key)} listed pinned LLMs "
-        f"(each may retry, up to {LIVE_PROBE_TIMEOUT_SECONDS}s)"
+        f"(up to {LIVE_PROBE_ATTEMPTS} attempts each, within {LIVE_PROBE_TIMEOUT_SECONDS}s)"
     )
     errors = asyncio.run(probe_pinned_llms(list(pins_by_config_key.values())))
     error_by_config_key = dict(zip(pins_by_config_key, errors))
