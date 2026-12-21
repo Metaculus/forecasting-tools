@@ -83,6 +83,8 @@ POST_IDS_TO_NOT_RAISE_ERRORS_FOR = [
     46108,  # https://www.metaculus.com/questions/46108/ gets no parsable forecast from GLM 5.3 Flash
     44236,  # https://www.metaculus.com/questions/44236/ is treated as already resolved (a 30-day refinery shutdown already happened) by Claude Sonnet 5, Gemini 3.1 Pro, Gemini 3.1 Flash Lite, Gemma 4, gpt-oss-120b, Nemotron 3 Ultra and Qwen 3.7 Plus, so the parser refuses their forecasts
     45340,  # https://www.metaculus.com/questions/45340/ gets forecasts far past its upper bound from Claude Sonnet 5, GPT-6 Sol, GPT-6 Luna, GPT-6.1 Sol, Grok 4.7 and MiniMax M3, which fail the out-of-range check
+    46314,  # https://www.metaculus.com/questions/46314/ is treated as already resolved (a Nov 3rd US-Iran meeting) by gpt-oss-120b, so the parser refuses its forecasts
+    47033,  # https://www.metaculus.com/questions/47033/ gets None content from z-ai GLM models
     # US-China and Russia questions that get content filter 400s from Moonshot Kimi models (Nov 4th 2026)
     43119,  # https://www.metaculus.com/questions/43119/
     44880,  # https://www.metaculus.com/questions/44880/
@@ -1483,8 +1485,10 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
                 llm=GeneralLlm(
                     model="openrouter/z-ai/glm-5.1",
                     temperature=default_temperature,
-                    # pinned to provider Sept 25th 2026
-                    **make_openrouter_provider_pin("z-ai/fp8"),
+                    # Provider history (unpinned mix of OpenRouter hosts before Sept 25th 2026):
+                    # - Sept 25th 2026: pinned to z-ai/fp8
+                    # - Dec 21st 2026: re-pinned to streamlake/fp8 (Z.AI stopped serving this model on OpenRouter between Dec 18th and 19th, so every call failed with "No endpoints found")
+                    **make_openrouter_provider_pin("streamlake/fp8"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -2111,7 +2115,7 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
                     **make_openrouter_provider_pin("z-ai/fp8"),
                 ),
             ),
-            "tournaments": TournConfig.aib_and_site,
+            "tournaments": TournConfig.NONE,  # Deprecated Dec 21st 2026: OpenRouter stopped serving z-ai/glm-4.5 between Dec 18th and 19th 2026
         },
         "METAC_DEEPSEEK_V3_1_REASONING": {
             "estimated_cost_per_question": guess_at_deepseek_v3_1_cost * 1.2,
