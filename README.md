@@ -572,39 +572,7 @@ This repository uses pytest tests are subdivided into folders 'unit_tests', 'int
 
 Also it's helpful to use the log file that is automatically placed at `logs/latest.log`
 
-# Contributing
-
-## Getting Started
-
-1. **Fork the Repository**: Fork the repository on GitHub. Clone your fork locally: `git clone git@github.com:your-username/forecasting-tools.git`
-2. **Set Up Development Environment**: Follow the "Local Development" section in the README to set up your environment
-3. **Come up with an improvement**: Decide on something worth changing. Perhaps, you want to add your own custom bot to the forecasting_bots folder. Perhaps you want to add a tool that you think others could benefit from. As long as your code is clean, you can probably expect your contribution to be accepted, though if you are worried about adoption, feel free to chat on our discord or create an issue.
-4. **Make a pull request**:
-   - Make changes
-   - Push your changes to your fork
-   - Make sure you rebase with the upstream main branch before doing a PR (`git fetch upstream` and `git rebase upstream/main`)
-   - Go to your fork in github, and choose the branch that you have that has your changes
-   - You should see a 'Contribute' button. Click this and make a pull request.
-   - Fill out the pull request template with a  description of what changed and why and Url for related issues
-   - Request review from maintainers
-   - Respond to any feedback and make requested changes
-
-## Development Guidelines
-
-1. **Code Style**
-   - Code is automatically formatted on commit using precommit (this should be automatically installed when you start the devcontainer). Formatting is done using Black, Ruff, and some other tools.
-   - Use type hints for all function parameters and return values
-   - Use descriptive variable names over comments
-   - Follow existing patterns in the codebase
-
-2. **Testing**
-   - Add tests where appropriate for new functionality. We aren't shooting for full code coverage, but you shouldn't make none.
-   - Run unit tests locally before merging to check if you broke anything. See the 'Testing' section.
-   - Integration tests often ping live LLM APIs and so will incur a non negligible cost but moderate cost. If you are able please run these as well.
-
-## Questions or Issues?
+# Questions or Issues?
 
 - Join our [Discord](https://discord.gg/Dtq4JNdXnw) for questions
 - Open an issue for bugs or feature requests
-
-Thank you for helping improve forecasting-tools!
