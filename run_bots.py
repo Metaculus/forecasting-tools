@@ -703,6 +703,36 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             ),
             "tournaments": TournConfig.aib_and_site,
         },
+        "METAC_CLAUDE_OPUS_5_6_HIGH": {
+            "estimated_cost_per_question": roughly_opus_4_5_cost * 1.6,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="anthropic/claude-opus-5-6",
+                    # Sampling params can 400 on Claude 5.6 even at their default value
+                    **{
+                        k: v
+                        for k, v in claude_adaptive_thinking_settings_high.items()
+                        if k != "temperature"
+                    },
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
+        "METAC_CLAUDE_SONNET_5_6_HIGH": {
+            "estimated_cost_per_question": roughly_opus_4_5_cost * 0.8,
+            "bot": create_bot(
+                llm=GeneralLlm(
+                    model="anthropic/claude-sonnet-5-6",
+                    # Sampling params can 400 on Claude 5.6 even at their default value
+                    **{
+                        k: v
+                        for k, v in claude_adaptive_thinking_settings_high.items()
+                        if k != "temperature"
+                    },
+                ),
+            ),
+            "tournaments": TournConfig.aib_and_site,
+        },
         ############################ Bots started in November 2026 ############################
         "METAC_CLAUDE_FABLE_5_2_HIGH": {
             "estimated_cost_per_question": roughly_opus_4_5_cost * 1.6,
