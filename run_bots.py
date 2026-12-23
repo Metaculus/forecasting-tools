@@ -1974,6 +1974,8 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
                         "enabled": True,
                     },
                     timeout=5 * 60,
+                    # Dec 23rd 2026: capped (was unset). From Dec 22nd SiliconFlow intermittently rejected its default of 131072 output tokens as not less than its 131072 max_seq_len
+                    max_tokens=65536,
                     # Provider history (unpinned mix of OpenRouter hosts before Sept 25th 2026):
                     # - Sept 25th 2026: pinned to novita/fp8
                     # - Sept 30th 2026: re-pinned to siliconflow/fp8 (novita/fp8 stopped serving this model)
