@@ -84,6 +84,7 @@ def test_public_api_imports() -> None:
         "RefreshingBucketRateLimiter",
         "ResearchOnlyBot",
         "SpringTemplateBot2026",
+        "SpringTemplateBot2027",
         "SummerTemplateBot2026",
         "VisionMessageData",
         "structure_output",
