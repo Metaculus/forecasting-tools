@@ -383,13 +383,16 @@ async def test_openrouter_byok_response_without_upstream_cost_errors(
             prompt_tokens=1,
             completion_tokens=1,
             total_tokens=2,
-            cost=0,
+            cost=0.0005,
             is_byok=True,
             cost_details={},
         ),
-        cost_reported_by_litellm=0,
+        cost_reported_by_litellm=0.0005,
     )
     llm = GeneralLlm(model="openrouter/anthropic/claude-test-model")
 
-    with pytest.raises(TypeCheckError):
-        await llm._mockable_direct_call_to_model("Hi")
+    with MonetaryCostManager(10) as cost_manager:
+        with pytest.raises(TypeCheckError):
+            await llm._mockable_direct_call_to_model("Hi")
+
+    assert cost_manager.current_usage == pytest.approx(0.0005)

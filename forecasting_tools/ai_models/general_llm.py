@@ -296,9 +296,14 @@ class GeneralLlm(
             response = await self._call_litellm_dropping_deprecated_temperature(prompt)
         direct_cost = LitellmCostTracker.extract_cost_from_hidden_params(
             response._hidden_params
-        ) + self._get_openrouter_byok_provider_cost(response)
+        )
         # Counted before the response is checked, since rejected responses are still billed
         MonetaryCostManager.increase_current_usage_in_parent_managers(direct_cost)
+        byok_provider_cost = self._get_openrouter_byok_provider_cost(response)
+        MonetaryCostManager.increase_current_usage_in_parent_managers(
+            byok_provider_cost
+        )
+        direct_cost += byok_provider_cost
         if isinstance(response, ResponsesAPIResponse):
             # Simpler method might be just grabbing last message in choices `response.output[-1].content[0].text`
             response = self._normalize_response(response, ModelResponse())
