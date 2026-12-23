@@ -586,6 +586,12 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
     claude_adaptive_thinking_settings_high: dict = (
         make_claude_adaptive_thinking_settings(effort="high", max_tokens=64000)
     )
+    claude_openrouter_adaptive_thinking_settings_high: dict = {
+        "reasoning_effort": "high",
+        "max_tokens": 64000,
+        "timeout": 160,
+        **make_openrouter_provider_pin("anthropic"),
+    }
     gpt_5_timeout = 15 * 60
 
     gemini_grounding_llm = GeneralLlm(
@@ -695,10 +701,12 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_5_high_cost * 4,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="openai/gpt-6.3-astra",
+                    model="openrouter/openai/gpt-6.3-astra",
                     reasoning_effort="high",
                     temperature=None,
                     timeout=gpt_5_timeout,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -707,13 +715,9 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_opus_4_5_cost * 1.6,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="anthropic/claude-opus-5-6",
-                    # Sampling params can 400 on Claude 5.6 even at their default value
-                    **{
-                        k: v
-                        for k, v in claude_adaptive_thinking_settings_high.items()
-                        if k != "temperature"
-                    },
+                    model="openrouter/anthropic/claude-opus-5.6",
+                    # Called the Anthropic API directly until Dec 23rd 2026
+                    **claude_openrouter_adaptive_thinking_settings_high,
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -722,13 +726,9 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_opus_4_5_cost * 0.8,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="anthropic/claude-sonnet-5-6",
-                    # Sampling params can 400 on Claude 5.6 even at their default value
-                    **{
-                        k: v
-                        for k, v in claude_adaptive_thinking_settings_high.items()
-                        if k != "temperature"
-                    },
+                    model="openrouter/anthropic/claude-sonnet-5.6",
+                    # Called the Anthropic API directly until Dec 23rd 2026
+                    **claude_openrouter_adaptive_thinking_settings_high,
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -738,12 +738,9 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_opus_4_5_cost * 1.6,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="anthropic/claude-fable-5-2",
-                    **{
-                        k: v
-                        for k, v in claude_adaptive_thinking_settings_high.items()
-                        if k != "temperature"
-                    },
+                    model="openrouter/anthropic/claude-fable-5.2",
+                    # Called the Anthropic API directly until Dec 23rd 2026
+                    **claude_openrouter_adaptive_thinking_settings_high,
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -752,10 +749,12 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_5_high_cost * 4,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="openai/gpt-6.2-astra",
+                    model="openrouter/openai/gpt-6.2-astra",
                     reasoning_effort="high",
                     temperature=None,
                     timeout=gpt_5_timeout,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -764,10 +763,12 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_5_high_cost * 3,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="openai/gpt-6.2-sol",
+                    model="openrouter/openai/gpt-6.2-sol",
                     reasoning_effort="high",
                     temperature=None,
                     timeout=gpt_5_timeout,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -891,8 +892,9 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_opus_4_5_cost * 0.04,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="anthropic/claude-haiku-5-5",
-                    **claude_adaptive_thinking_settings_high,
+                    model="openrouter/anthropic/claude-haiku-5.5",
+                    # Called the Anthropic API directly until Dec 23rd 2026
+                    **claude_openrouter_adaptive_thinking_settings_high,
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -913,10 +915,12 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_5_high_cost * 3,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="openai/gpt-6.1-sol",
+                    model="openrouter/openai/gpt-6.1-sol",
                     reasoning_effort="high",
                     temperature=None,
                     timeout=gpt_5_timeout,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -925,8 +929,9 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_opus_4_5_cost * 0.8,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="anthropic/claude-sonnet-5-5",
-                    **claude_adaptive_thinking_settings_high,
+                    model="openrouter/anthropic/claude-sonnet-5.5",
+                    # Called the Anthropic API directly until Dec 23rd 2026
+                    **claude_openrouter_adaptive_thinking_settings_high,
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -947,8 +952,9 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_opus_4_5_cost * 1.6,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="anthropic/claude-opus-5-5",
-                    **claude_adaptive_thinking_settings_high,
+                    model="openrouter/anthropic/claude-opus-5.5",
+                    # Called the Anthropic API directly until Dec 23rd 2026
+                    **claude_openrouter_adaptive_thinking_settings_high,
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -957,10 +963,12 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_5_high_cost * 5,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="openai/gpt-6-astra",
+                    model="openrouter/openai/gpt-6-astra",
                     reasoning_effort="high",
                     temperature=None,
                     timeout=gpt_5_timeout,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -969,10 +977,12 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_5_high_cost * 3,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="openai/gpt-6-sol",
+                    model="openrouter/openai/gpt-6-sol",
                     reasoning_effort="high",
                     temperature=None,
                     timeout=gpt_5_timeout,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -981,10 +991,12 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_5_high_cost * 0.35,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="openai/gpt-6-luna",
+                    model="openrouter/openai/gpt-6-luna",
                     reasoning_effort="high",
                     temperature=None,
                     timeout=gpt_5_timeout,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -1014,8 +1026,11 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_opus_4_5_cost * 2,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="anthropic/claude-fable-5-1",
+                    model="openrouter/anthropic/claude-fable-5.1",
                     temperature=None,
+                    max_tokens=128000,  # litellm's default when this bot called Anthropic directly
+                    # Called the Anthropic API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("anthropic"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -1274,9 +1289,12 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_opus_4_5_cost * 1.5,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="anthropic/claude-sonnet-5",
+                    model="openrouter/anthropic/claude-sonnet-5",
                     temperature=None,
                     timeout=160,  # Default 60s timed out long main-site responses (Oct 30th and Nov 2nd 2026)
+                    max_tokens=128000,  # litellm's default when this bot called Anthropic directly
+                    # Called the Anthropic API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("anthropic"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -1665,8 +1683,10 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_4o_mini_cost,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="openai/gpt-5.4-mini",
-                    temperature=default_temperature,
+                    model="openrouter/openai/gpt-5.4-mini",
+                    temperature=None,  # Was 0.3 until Dec 23rd 2026, but OpenRouter's OpenAI endpoint doesn't accept temperature
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -1675,8 +1695,10 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_4o_mini_cost / 2,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="openai/gpt-5.4-nano",
-                    temperature=default_temperature,
+                    model="openrouter/openai/gpt-5.4-nano",
+                    temperature=None,  # Was 0.3 until Dec 23rd 2026, but OpenRouter's OpenAI endpoint doesn't accept temperature
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -1725,8 +1747,11 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_deepseek_r1_cost,
             "bot": create_bot(
                 llm=GeneralLlm(
-                    model="anthropic/claude-haiku-4-5",
+                    model="openrouter/anthropic/claude-haiku-4.5",
                     temperature=default_temperature,
+                    max_tokens=64000,  # litellm's default when this bot called Anthropic directly
+                    # Called the Anthropic API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("anthropic"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -2322,9 +2347,11 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": 0.13871,
             "bot": create_bot(
                 GeneralLlm(
-                    model="openai/gpt-4.1",
+                    model="openrouter/openai/gpt-4.1",
                     temperature=default_temperature,
                     timeout=60 * 5,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
                 bot_type="gpt_4_1_optimized",
             ),
@@ -2560,7 +2587,12 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
         "METAC_4_1_TOKEN": {
             "estimated_cost_per_question": 0.07,
             "bot": create_bot(
-                GeneralLlm(model="gpt-4.1", temperature=default_temperature),
+                GeneralLlm(
+                    model="openrouter/openai/gpt-4.1",
+                    temperature=default_temperature,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
+                ),
             ),
             "tournaments": TournConfig.aib_and_site,
         },
@@ -2568,8 +2600,10 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": 0.015,
             "bot": create_bot(
                 GeneralLlm(
-                    model="gpt-4.1-mini",
+                    model="openrouter/openai/gpt-4.1-mini",
                     temperature=default_temperature,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -2653,8 +2687,10 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_4o_cost,
             "bot": create_bot(
                 GeneralLlm(
-                    model="gpt-4o-2024-08-06",  # NOTE: This bot used to be just "gpt-4o" in q2 2025 and before so changed between the 3 versions as the API Updated
+                    model="openrouter/openai/gpt-4o-2024-08-06",  # NOTE: This bot used to be just "gpt-4o" in q2 2025 and before so changed between the 3 versions as the API Updated
                     temperature=default_temperature,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,
@@ -2663,8 +2699,10 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
             "estimated_cost_per_question": roughly_gpt_4o_mini_cost,
             "bot": create_bot(
                 GeneralLlm(
-                    model="gpt-4o-mini",
+                    model="openrouter/openai/gpt-4o-mini",
                     temperature=default_temperature,
+                    # Called the OpenAI API directly until Dec 23rd 2026
+                    **make_openrouter_provider_pin("openai"),
                 ),
             ),
             "tournaments": TournConfig.aib_and_site,

@@ -40,3 +40,4 @@ async def test_active_bot_llm_is_served_by_its_pinned_openrouter_host(
     )
 
     assert response.serving_provider is not None
+    assert cost_manager.current_usage > 0
