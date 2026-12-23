@@ -1,6 +1,6 @@
 [project]
 name = "forecasting-tools"
-version = "0.3.7"
+version = "0.3.8"
 description = "AI forecasting and research tools to help humans reason about and forecast the future"
 authors = [{name = "Benjamin Wilson", email = "ben@metaculus.com"}]
 license = "MIT"
@@ -37,7 +37,7 @@ dependencies = [
     "litellm>=1.111.0,<2.0.0,!=1.76.*,!=1.77.*,!=1.82.7,!=1.82.8,!=1.107.*,!=1.108.*,!=1.109.*",
     "numpy>=1.26.0,<3.0.0",
     "exceptiongroup>=1.2.2,<2.0.0",
-    "asknews>=0.9.1,<0.15.0",
+    "asknews>=0.9.1,<0.18.0",
     "unidecode>=1.4.0,<2.0.0",
     "pendulum>=3.1.0,<4.0.0",
 ]
