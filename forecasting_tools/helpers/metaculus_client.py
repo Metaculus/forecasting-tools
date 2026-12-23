@@ -144,6 +144,9 @@ class MetaculusClient:
     FE_FALL_2026_ID = (
         33121  # https://www.metaculus.com/tournament/fall-futureeval-2026/
     )
+    FE_SPRING_2027_ID = (
+        33232  # https://www.metaculus.com/tournament/spring-futureeval-2027/
+    )
 
     PRO_COMPARISON_TOURNAMENT_Q1 = 32631
     PRO_COMPARISON_TOURNAMENT_Q2 = (
