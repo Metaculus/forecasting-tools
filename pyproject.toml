@@ -1,6 +1,6 @@
 [project]
 name = "forecasting-tools"
-version = "0.3.8"
+version = "0.3.9"
 description = "AI forecasting and research tools to help humans reason about and forecast the future"
 authors = [{name = "Benjamin Wilson", email = "ben@metaculus.com"}]
 license = "MIT"
