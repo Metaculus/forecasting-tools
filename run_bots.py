@@ -1136,7 +1136,7 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
                     **make_openrouter_provider_pin("deepinfra/fp4"),
                 ),
             ),
-            "tournaments": TournConfig.aib_and_site,
+            "tournaments": TournConfig.NONE,  # Deprecated Dec 24th 2026: OpenRouter stopped listing thinkingmachines/inkling-small on Dec 24th 2026 ("No endpoints found" from every host)
         },
         "METAC_DEEPSEEK_V4_FLASH": {
             "estimated_cost_per_question": roughly_deepseek_r1_cost * 0.072,
