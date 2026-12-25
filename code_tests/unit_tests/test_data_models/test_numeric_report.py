@@ -956,3 +956,37 @@ class TestAggregateReadablePrediction:
         readable = NumericReport.make_readable_prediction(aggregated)
         assert "10.00%" in readable
         assert "90.00%" in readable
+
+
+@pytest.mark.parametrize(
+    "values, upper_bound, open_lower_bound, open_upper_bound",
+    [
+        ([0, 0, 0, 300, 300, 300], 1000, False, True),
+        ([0, 0, 500, 500, 500, 500], 1000, False, True),
+    ],
+)
+def test_cdf_with_repeated_values_does_not_extrapolate(
+    values: list[float],
+    upper_bound: float,
+    open_lower_bound: bool,
+    open_upper_bound: bool,
+) -> None:
+    # Repeated values are spread by less than the interpolation tolerance, which
+    # used to give cdf heights above 1 and fail validation.
+    distribution = NumericDistribution(
+        declared_percentiles=[
+            Percentile(percentile=percentile, value=value)
+            for percentile, value in zip([0.1, 0.2, 0.4, 0.6, 0.8, 0.9], values)
+        ],
+        open_upper_bound=open_upper_bound,
+        open_lower_bound=open_lower_bound,
+        upper_bound=upper_bound,
+        lower_bound=0,
+        zero_point=None,
+    )
+
+    heights = [percentile.percentile for percentile in distribution.get_cdf()]
+
+    assert len(heights) == 201
+    assert all(0 <= height <= 1 for height in heights)
+    assert all(lower < upper for lower, upper in zip(heights, heights[1:]))

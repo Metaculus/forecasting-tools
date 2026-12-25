@@ -525,9 +525,12 @@ class NumericDistribution(BaseModel):
             current = cdf_location_to_percentile_mapping[i]
             epsilon = 1e-10
             if previous[0] - epsilon <= cdf_location <= current[0] + epsilon:
-                result = previous[1] + (current[1] - previous[1]) * (
-                    cdf_location - previous[0]
-                ) / (current[0] - previous[0])
+                # Repeated values give segments narrower than epsilon (or of
+                # zero width), where dividing as is would extrapolate far away.
+                width = current[0] - previous[0]
+                fraction = (cdf_location - previous[0]) / width if width > 0 else 0.0
+                fraction = min(max(fraction, 0.0), 1.0)
+                result = previous[1] + (current[1] - previous[1]) * fraction
                 if np.isnan(result):
                     raise ValueError(f"Result is NaN for cdf location {cdf_location}")
                 return result
