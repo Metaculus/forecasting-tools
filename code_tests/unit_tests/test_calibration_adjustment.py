@@ -2,7 +2,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from forecasting_tools.calibration_adjustment import ConstantShiftAdjuster
+from forecasting_tools.calibration_adjustment import (
+    ConstantShiftAdjuster,
+    LogisticRecalibrationAdjuster,
+)
 from forecasting_tools.calibration_adjustment._training_data import (
     extract_bernoulli_observations,
 )
@@ -109,3 +112,25 @@ def test_mc_rows_accept_list_values_in_train_and_test() -> None:
     adjuster.train(forecasts)
     assert adjuster.shift == pytest.approx(0.0)
     assert adjuster.test(forecasts) == pytest.approx((0.09 + 0.04) / 2)
+
+
+def test_logistic_recalibration_recovers_known_parameters() -> None:
+    bias, confidence = 0.5, 1.5
+    rng = np.random.default_rng(0)
+    probabilities = rng.uniform(0.05, 0.95, 20_000)
+    log_odds = np.log(probabilities / (1 - probabilities))
+    true_probabilities = 1 / (1 + np.exp(-(log_odds - bias) / confidence))
+    resolved_yes = rng.random(len(probabilities)) < true_probabilities
+    forecasts = pd.DataFrame(
+        {
+            "type": "binary",
+            "probability_yes": probabilities,
+            "resolution": np.where(resolved_yes, "yes", "no"),
+        }
+    )
+
+    adjuster = LogisticRecalibrationAdjuster()
+    adjuster.train(forecasts)
+
+    assert adjuster.bias == pytest.approx(bias, abs=0.1)
+    assert adjuster.confidence == pytest.approx(confidence, abs=0.1)

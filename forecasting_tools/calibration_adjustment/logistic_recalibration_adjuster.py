@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 from typing import Sequence
 
 import numpy as np
@@ -61,10 +62,15 @@ class LogisticRecalibrationAdjuster(CalibrationAdjuster):
             )
 
         z = self._safe_logit(predictions).reshape(-1, 1)
+        # scikit-learn 1.10 has no penalty=None and older releases have no alpha
+        if "alpha" in inspect.signature(LogisticRegression).parameters:
+            unregularized = {"alpha": 0.0}
+        else:
+            unregularized = {"C": np.inf}
         model = LogisticRegression(
-            penalty=None,
             fit_intercept=True,
             solver="lbfgs",
+            **unregularized,
         )
         model.fit(z, outcomes.astype(int))
 
