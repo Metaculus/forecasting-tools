@@ -2265,7 +2265,7 @@ def get_default_bot_dict() -> dict[str, RunBotConfig]:  # NOSONAR
                 ),
                 bot_type="research_only",
             ),
-            "tournaments": TournConfig.aib_only,
+            "tournaments": TournConfig.NONE,  # Deprecated Dec 30th 2026: retired at the maintainer's request
         },
         "METAC_GPT_5_SEARCH": {
             "estimated_cost_per_question": 1.17,
